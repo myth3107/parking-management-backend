@@ -8,10 +8,12 @@ generator client {
 }
 
 model SystemConfig {
-  id        String   @id @default(uuid())
-  key       String   @unique
-  value     String
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid())
+  configKey   String   @unique
+  configValue String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model User {
@@ -31,4 +33,22 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   OPERATOR
+}
+
+model VehicleRate {
+  id           String      @id @default(uuid())
+  vehicleType  VehicleType
+  amount       Float
+  description  String?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+enum VehicleType {
+  BIKE
+  CAR
+  SUV
+  BUS
+  TRUCK
 }
