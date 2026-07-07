@@ -3,6 +3,7 @@ import { HTTP_STATUS } from '../../common/constants';
 import { catchAsync } from '../../utils/catchAsync';
 import { RateService } from './rate.service';
 import { ApiError } from '../../utils/ApiError';
+import { AuditService } from '../audit/audit.service';
 
 /**
  * Controller class to handle all vehicle rate API endpoints
@@ -17,6 +18,16 @@ export class RateController {
     }
     const adminContext = { userId: req.user.id, username: req.user.username };
     const rate = await RateService.createRate(req.body, adminContext);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Rate Creation',
+      module: 'Rate',
+      entityId: rate.id,
+      ipAddress: req.ip,
+      metadata: { vehicleType: rate.vehicleType, amount: rate.amount },
+    });
 
     return res.status(HTTP_STATUS.CREATED).json({
       success: true,
@@ -63,6 +74,16 @@ export class RateController {
     const adminContext = { userId: req.user.id, username: req.user.username };
     const rate = await RateService.updateRate(id, req.body, adminContext);
 
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Rate Update',
+      module: 'Rate',
+      entityId: id,
+      ipAddress: req.ip,
+      metadata: { vehicleType: rate.vehicleType, amount: rate.amount },
+    });
+
     return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: 'Vehicle rate updated successfully',
@@ -80,6 +101,15 @@ export class RateController {
     const { id } = req.params;
     const adminContext = { userId: req.user.id, username: req.user.username };
     await RateService.deleteRate(id, adminContext);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Rate Changes', // action matches requested Rate Changes
+      module: 'Rate',
+      entityId: id,
+      ipAddress: req.ip,
+    });
 
     return res.status(HTTP_STATUS.OK).json({
       success: true,

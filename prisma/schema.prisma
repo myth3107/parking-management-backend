@@ -52,3 +52,14 @@ enum VehicleType {
   BUS
   TRUCK
 }
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String
+  module      String
+  entityId    String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}

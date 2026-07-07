@@ -4,6 +4,7 @@ import { catchAsync } from '../../utils/catchAsync';
 import { sendResponse } from '../../utils/sendResponse';
 import { HTTP_STATUS } from '../../common/constants';
 import { ApiError } from '../../utils/ApiError';
+import { AuditService } from '../audit/audit.service';
 
 /**
  * Controller class managing Operator HTTP endpoints
@@ -17,6 +18,16 @@ export class OperatorController {
       throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'Authentication is required.');
     }
     const newOperator = await OperatorService.createOperator(req.body, req.user);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Operator Creation',
+      module: 'Operator',
+      entityId: newOperator.id,
+      ipAddress: req.ip,
+      metadata: { username: newOperator.username },
+    });
 
     sendResponse(res, {
       statusCode: HTTP_STATUS.CREATED,
@@ -65,6 +76,16 @@ export class OperatorController {
     const { id } = req.params;
     const updatedOperator = await OperatorService.updateOperator(id, req.body, req.user);
 
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Operator Update',
+      module: 'Operator',
+      entityId: id,
+      ipAddress: req.ip,
+      metadata: { username: updatedOperator.username },
+    });
+
     sendResponse(res, {
       statusCode: HTTP_STATUS.OK,
       success: true,
@@ -82,6 +103,15 @@ export class OperatorController {
     }
     const { id } = req.params;
     const result = await OperatorService.deleteOperator(id, req.user);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Operator Deactivation',
+      module: 'Operator',
+      entityId: id,
+      ipAddress: req.ip,
+    });
 
     sendResponse(res, {
       statusCode: HTTP_STATUS.OK,

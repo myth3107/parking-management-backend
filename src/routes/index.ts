@@ -5,6 +5,10 @@ import authRouter from '../modules/auth/auth.routes';
 import operatorRouter from '../modules/operators/operator.routes';
 import rateRouter from '../modules/rates/rate.routes';
 import configRouter from '../modules/system-config/system-config.routes';
+import ticketRouter from '../modules/tickets/ticket.routes';
+import dashboardRouter from '../modules/dashboard/dashboard.routes';
+import auditRouter from '../modules/audit/audit.routes';
+import reportRouter from '../modules/reports/report.routes';
 import { firestore, storageBucket } from '../config/firebase';
 import { logger } from '../config/logger';
 
@@ -77,5 +81,9 @@ router.use('/auth', authRouter);
 router.use('/operators', operatorRouter);
 router.use('/rates', rateRouter);
 router.use('/system-config', configRouter);
+router.use('/tickets', ticketRouter);
+router.use('/dashboard', dashboardRouter);
+router.use('/audit', auditRouter);
+router.use('/reports', reportRouter);
 
 export default router;

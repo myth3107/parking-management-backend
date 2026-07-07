@@ -4,6 +4,7 @@ import { catchAsync } from '../../utils/catchAsync';
 import { sendResponse } from '../../utils/sendResponse';
 import { HTTP_STATUS } from '../../common/constants';
 import { ApiError } from '../../utils/ApiError';
+import { AuditService } from '../audit/audit.service';
 
 /**
  * Authentication Module Controller
@@ -15,6 +16,15 @@ export class AuthController {
   static login = catchAsync(async (req: Request, res: Response) => {
     const { username, password } = req.body;
     const result = await AuthService.login(username, password);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: result.user.id,
+      action: 'Login',
+      module: 'Auth',
+      ipAddress: req.ip,
+      metadata: { username: result.user.username },
+    });
 
     sendResponse(res, {
       statusCode: HTTP_STATUS.OK,
@@ -47,6 +57,15 @@ export class AuthController {
       throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'Authentication is required.');
     }
     const result = await AuthService.logout(req.user);
+
+    // Persistent Audit Logging
+    await AuditService.log({
+      userId: req.user.id,
+      action: 'Logout',
+      module: 'Auth',
+      ipAddress: req.ip,
+      metadata: { username: req.user.username },
+    });
 
     sendResponse(res, {
       statusCode: HTTP_STATUS.OK,
